@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Clock3, Instagram, MapPin, Phone, Plus, Minus, ShoppingBag, X, Utensils, Sparkles } from 'lucide-react'
 
 const menu = [
@@ -32,23 +32,32 @@ function App(){
   const [cartOpen,setCartOpen] = useState(false)
   const [category,setCategory] = useState('all')
   const [notice,setNotice] = useState('')
+  const [turnDirection,setTurnDirection] = useState('forward')
+  const touchStartX = useRef(null)
   const current = menu[page]
   const count = cart.reduce((n,x)=>n+x.qty,0)
   const total = cart.reduce((n,x)=>n+x.qty*x.price,0)
   const filtered = useMemo(()=>category==='all'?current.items:current.items.filter(x=>x.tag.toLowerCase().includes(category)),[current,category])
   const add = item => {setCart(old=>{const found=old.find(x=>x.name===item.name);return found?old.map(x=>x.name===item.name?{...x,qty:x.qty+1}:x):[...old,{...item,qty:1}]});setNotice(`${item.name} added to your bag`);setTimeout(()=>setNotice(''),1800)}
   const change = (name,delta)=>setCart(old=>old.map(x=>x.name===name?{...x,qty:x.qty+delta}:x).filter(x=>x.qty>0))
-  const next = ()=>{setPage(p=>Math.min(menu.length-1,p+1));setCategory('all')}
-  const prev = ()=>{setPage(p=>Math.max(0,p-1));setCategory('all')}
+  const next = ()=>{if(page>=menu.length-1)return;setTurnDirection('forward');setPage(p=>Math.min(menu.length-1,p+1));setCategory('all')}
+  const prev = ()=>{if(page<=0)return;setTurnDirection('backward');setPage(p=>Math.max(0,p-1));setCategory('all')}
+  const handleTouchStart = e => { touchStartX.current = e.changedTouches[0].clientX }
+  const handleTouchEnd = e => {
+    if(touchStartX.current===null)return
+    const distance=e.changedTouches[0].clientX-touchStartX.current
+    touchStartX.current=null
+    if(Math.abs(distance)>55){if(distance<0)next();else prev()}
+  }
   return <div className="site-shell">
     <div className="grain" />
     <header className="topbar"><a className="brand" href="#top"><span className="brand-mark"><Utensils size={17}/></span><span>VELVET <i>TABLE</i></span></a><nav><a href="#menu">The menu</a><a href="#story">Our story</a><a href="#visit">Find us</a></nav><button className="bag-button" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/><span>Your bag</span><b>{count}</b></button></header>
     <main id="top">
       <section className="hero"><div className="hero-copy"><div className="overline"><span/> AN EVENING, WELL SPENT <span/></div><h1>A menu worth<br/><em>turning pages</em> for.</h1><p>Seasonal plates. Thoughtful pours. And the kind of moments that stay with you long after the last bite.</p><a className="text-link" href="#menu">Explore our menu <ArrowRight size={16}/></a><div className="hero-meta"><span><MapPin size={14}/> Bandra, Mumbai</span><span><Clock3 size={14}/> Open daily · 12 PM – 11 PM</span></div></div><div className="hero-visual"><div className="hero-photo"/><div className="photo-caption"><span>THE ART OF A GOOD MEAL</span><span>EST. 2024</span></div><div className="round-stamp"><span>MADE WITH</span><Sparkles size={18}/><span>HEART & SOUL</span></div></div></section>
       <section className="menu-section" id="menu"><div className="section-heading"><div><div className="overline dark"><span/> THE MENU <span/></div><h2>Take your <em>time.</em></h2></div><p>Turn a page. Find a favourite.<br/>There’s always something lovely.</p></div>
-        <div className="book-stage"><div className="book-shadow"/><div className="book" key={page}><div className="book-spine"/><div className="book-left"><div className="left-inner"><span className="small-kicker">A NOTE FROM OUR KITCHEN</span><div className="line-art">✳</div><h3>Good food<br/>brings us<br/><em>together.</em></h3><p>We cook with the seasons, source with care, and believe the best ingredient is always a little generosity.</p><div className="signature">With love, <span>— The Velvet team</span></div><div className="page-number">{String(page*2+1).padStart(2,'0')}</div></div></div>
+        <div className="book-stage" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} onTouchCancel={()=>{touchStartX.current=null}} aria-label="Swipe left or right on the menu book to turn pages"><div className="book-shadow"/><div className={`book page-turn-${turnDirection}`} key={page}><div className="book-spine"/><div className="book-left"><div className="left-inner"><span className="small-kicker">A NOTE FROM OUR KITCHEN</span><div className="line-art">✳</div><h3>Good food<br/>brings us<br/><em>together.</em></h3><p>We cook with the seasons, source with care, and believe the best ingredient is always a little generosity.</p><div className="signature">With love, <span>— The Velvet team</span></div><div className="page-number">{String(page*2+1).padStart(2,'0')}</div></div></div>
           <div className="book-right"><div className="page-content"><div className="page-top"><span>{current.eyebrow}</span><span>VELVET TABLE</span></div><div className="page-title"><span className="tiny-flower">✳</span><h3>{current.title}</h3><p>{current.intro}</p></div><div className="filter-row"><span>OUR SELECTION</span><div>{['all','vegetarian','bestseller'].map(f=><button key={f} className={category===f?'active':''} onClick={()=>setCategory(f)}>{f==='all'?'All':f==='vegetarian'?'Veg':'Popular'}</button>)}</div></div><div className="dish-list">{filtered.map(item=><article className="dish" key={item.name}><img src={photo(item.img)} alt={item.name} onError={e=>{e.currentTarget.src=photo('photo-1546549032-9571cd6b27df')}}/><div className="dish-info"><div className="dish-name-row"><h4>{item.name}</h4><span className="dots"/><b>₹{item.price}</b></div><p>{item.desc}</p><span className="dish-tag">{item.tag}</span></div><button className="add-button" aria-label={`Add ${item.name}`} onClick={()=>add(item)}><Plus size={15}/></button></article>)}</div><div className="page-bottom"><span>PLEASE LET US KNOW ABOUT ANY ALLERGIES</span><span className="page-number">{String(page*2+2).padStart(2,'0')}</span></div></div></div></div></div>
-        <div className="book-controls"><button onClick={prev} disabled={page===0}><ArrowLeft size={16}/> Previous</button><div className="page-dots">{menu.map((m,i)=><button key={m.id} className={i===page?'selected':''} onClick={()=>{setPage(i);setCategory('all')}} aria-label={`Go to ${m.label}`}/>)}</div><span className="page-count">0{page+1} <i>/</i> 0{menu.length}</span><button onClick={next} disabled={page===menu.length-1}>Next page <ArrowRight size={16}/></button></div>
+        <div className="swipe-hint">SWIPE THE PAGE TO TURN <span>←</span><span>→</span></div><div className="book-controls"><button onClick={prev} disabled={page===0}><ArrowLeft size={16}/> Previous</button><div className="page-dots">{menu.map((m,i)=><button key={m.id} className={i===page?'selected':''} onClick={()=>{setPage(i);setCategory('all')}} aria-label={`Go to ${m.label}`}/>)}</div><span className="page-count">0{page+1} <i>/</i> 0{menu.length}</span><button onClick={next} disabled={page===menu.length-1}>Next page <ArrowRight size={16}/></button></div>
       </section>
       <section className="story" id="story"><div className="story-image"><img src={photo('photo-1414235077428-338989a2e8c0')} alt="Warm restaurant dining table"/><span>THE TABLE IS ALWAYS SET FOR YOU</span></div><div className="story-copy"><div className="overline dark"><span/> A LITTLE ABOUT US <span/></div><h2>More than a meal.<br/><em>A feeling.</em></h2><p>Velvet Table was born from a simple thought: a meal should feel like being welcomed in. Our kitchen celebrates honest ingredients, familiar comforts, and the joy of discovering something new.</p><p>Come as you are. Stay a little longer.</p><a className="text-link dark-link" href="#visit">Come say hello <ArrowRight size={16}/></a></div></section>
       <section className="visit" id="visit"><div><div className="overline"><span/> YOUR TABLE AWAITS <span/></div><h2>Shall we save<br/><em>you a seat?</em></h2><p>Good evenings begin with a good table. We’d love to have you.</p><a className="reserve-button" href="tel:+912240001234"><Phone size={16}/> Call to reserve</a></div><div className="visit-details"><div><MapPin/><span><b>Find us</b>12 Chapel Road, Bandra West<br/>Mumbai, Maharashtra 400050</span></div><div><Clock3/><span><b>Opening hours</b>Every day, 12:00 PM – 11:00 PM</span></div><div><Instagram/><span><b>Follow along</b>@velvettable.mumbai</span></div></div></section>
