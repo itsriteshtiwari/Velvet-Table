@@ -13,3 +13,7 @@ The restaurant name, address, opening hours, menu items, and prices are sample c
 
 ## Live site
 https://itsriteshtiwari.github.io/Velvet-Table/
+
+
+## Deployment troubleshooting
+GitHub Pages must be enabled once in repository Settings → Pages → Build and deployment → Source → GitHub Actions. After that, every push to main builds and deploys automatically.
