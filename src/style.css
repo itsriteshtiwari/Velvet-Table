@@ -56,3 +56,50 @@
  .page-dots{margin-left:0;order:3}
  .page-count{order:4}
 }
+
+
+/* Subtle liquid-glass accents */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(115deg,rgba(255,255,255,.105),rgba(255,255,255,.025) 48%,rgba(185,151,98,.09));
+  -webkit-backdrop-filter:blur(22px) saturate(165%);
+  backdrop-filter:blur(22px) saturate(165%);
+  border:1px solid rgba(255,255,255,.13);
+  border-top:0;
+  box-shadow:0 10px 35px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.topbar::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 18%,rgba(255,255,255,.075) 42%,transparent 62%);opacity:.7}
+.bag-button,.open-book-button,.reserve-button,.checkout{
+  position:relative;overflow:hidden;
+}
+.bag-button{
+  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.045));
+  border:1px solid rgba(255,255,255,.28);border-radius:999px;
+  -webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 20px rgba(0,0,0,.12);
+  transition:transform .25s,border-color .25s,background .25s;
+}
+.bag-button:hover{transform:translateY(-2px);border-color:rgba(220,194,151,.7);background:linear-gradient(135deg,rgba(255,255,255,.23),rgba(255,255,255,.07))}
+.round-stamp{
+  background:linear-gradient(145deg,rgba(236,213,174,.82),rgba(185,151,98,.62));
+  border:1px solid rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(18px) saturate(175%);backdrop-filter:blur(18px) saturate(175%);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.55),0 12px 35px rgba(0,0,0,.25);
+}
+.brand-mark{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(185,151,98,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(10px)}
+.add-button,.filter-row button,.book-controls>button{
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  transition:background .22s,border-color .22s,transform .22s,box-shadow .22s;
+}
+.add-button{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(232,220,202,.32));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 10px rgba(73,59,40,.08)}
+.add-button:hover{box-shadow:0 5px 16px rgba(73,59,40,.16),inset 0 1px 0 rgba(255,255,255,.8)}
+.filter-row button{border:1px solid transparent;border-radius:999px}
+.filter-row button.active{border-color:rgba(185,151,98,.25);background:linear-gradient(135deg,rgba(185,151,98,.2),rgba(255,255,255,.65));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 3px 10px rgba(73,59,40,.06)}
+.book-controls>button{padding:10px 14px;border:1px solid rgba(133,103,63,.2);border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.24));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 12px rgba(73,59,40,.06)}
+.book-controls>button:not(:disabled):hover{background:rgba(255,255,255,.8);transform:translateY(-1px)}
+.drawer-backdrop{background:rgba(8,6,4,.62);-webkit-backdrop-filter:blur(13px) saturate(130%);backdrop-filter:blur(13px) saturate(130%)}
+.cart-drawer{background:linear-gradient(145deg,rgba(250,245,237,.97),rgba(237,226,210,.94));border-left:1px solid rgba(255,255,255,.75);box-shadow:-24px 0 70px rgba(0,0,0,.32),inset 1px 0 0 rgba(255,255,255,.65)}
+.toast{border:1px solid rgba(255,255,255,.75);border-radius:999px;background:rgba(250,245,237,.88);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 12px 40px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.9)}
+.open-book-button,.reserve-button{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px rgba(0,0,0,.15)}
+@media(max-width:600px){.topbar{margin:0 8px;border-radius:0 0 18px 18px}.book-controls>button{padding:9px 10px}.toast{max-width:calc(100vw - 28px);white-space:nowrap}}
+@media(prefers-reduced-transparency:reduce){.topbar,.bag-button,.round-stamp,.drawer-backdrop,.cart-drawer,.toast{backdrop-filter:none;-webkit-backdrop-filter:none}}
