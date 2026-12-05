@@ -1,0 +1,1 @@
+GitHub Pages deployment is configured through `.github/workflows/deploy.yml`. The site is built with Vite and published from the `main` branch using GitHub Actions.\n
